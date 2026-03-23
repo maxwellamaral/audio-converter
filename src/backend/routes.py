@@ -25,20 +25,24 @@ router = APIRouter()
 @router.post("/upload", response_model=UploadResponse)
 async def upload_file(file: UploadFile = File(...)):
     """
-    Upload an M4A audio file
-    
+    Upload an M4A or MP4 file
+
     Returns a unique file_id for tracking the conversion
     """
-    # Validate file extension
-    if not file.filename.lower().endswith('.m4a'):
+    filename_lower = file.filename.lower()
+    if filename_lower.endswith('.m4a'):
+        extension = '.m4a'
+    elif filename_lower.endswith('.mp4'):
+        extension = '.mp4'
+    else:
         raise HTTPException(
             status_code=400,
-            detail="Only M4A files are supported"
+            detail="Only M4A and MP4 files are supported"
         )
-    
+
     # Generate unique file ID
     file_id = str(uuid.uuid4())
-    file_path = converter.get_upload_path(file_id)
+    file_path = converter.get_upload_path(file_id, extension)
     
     # Save uploaded file
     try:
@@ -64,14 +68,14 @@ async def upload_file(file: UploadFile = File(...)):
 @router.post("/convert/{file_id}", response_model=ConversionResponse)
 async def start_conversion(file_id: str):
     """
-    Start audio conversion for an uploaded file
-    
+    Start conversion for an uploaded M4A or MP4 file
+
     The actual conversion happens asynchronously and progress
     is sent via WebSocket
     """
-    input_path = converter.get_upload_path(file_id)
-    
-    if not input_path.exists():
+    input_path = converter.find_upload_path(file_id)
+
+    if not input_path or not input_path.exists():
         raise HTTPException(
             status_code=404,
             detail="File not found. Please upload the file first."
@@ -101,10 +105,10 @@ async def websocket_endpoint(websocket: WebSocket, client_id: str):
             file_id = data.get("file_id")
             
             if action == "convert" and file_id:
-                input_path = converter.get_upload_path(file_id)
+                input_path = converter.find_upload_path(file_id)
                 output_path = converter.get_converted_path(file_id)
-                
-                if not input_path.exists():
+
+                if not input_path or not input_path.exists():
                     await manager.send_personal_message(
                         {
                             "file_id": file_id,
@@ -199,12 +203,12 @@ async def cleanup_files(file_id: str):
     """
     Delete uploaded and converted files for a given file_id
     """
-    input_path = converter.get_upload_path(file_id)
     output_path = converter.get_converted_path(file_id)
-    
+
     deleted = []
-    
-    if input_path.exists():
+
+    input_path = converter.find_upload_path(file_id)
+    if input_path and input_path.exists():
         os.remove(input_path)
         deleted.append("upload")
     

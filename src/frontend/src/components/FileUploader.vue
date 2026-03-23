@@ -10,20 +10,20 @@
       <input 
         ref="fileInput"
         type="file" 
-        accept=".m4a,audio/m4a"
+        accept=".m4a,.mp4,audio/m4a,video/mp4"
         @change="handleFileSelect"
         style="display: none"
       />
 
       <div v-if="!selectedFile" class="upload-prompt">
         <div class="upload-icon">📁</div>
-        <h3>Arraste um arquivo M4A aqui</h3>
+        <h3>Arraste um arquivo M4A ou MP4 aqui</h3>
         <p>ou clique para selecionar</p>
-        <p class="file-info">Apenas arquivos .m4a são aceitos</p>
+        <p class="file-info">Arquivos aceitos: .m4a e .mp4</p>
       </div>
 
       <div v-else class="file-selected">
-        <div class="file-icon">🎵</div>
+        <div class="file-icon">{{ isVideoFile ? '🎬' : '🎵' }}</div>
         <div class="file-details">
           <h4>{{ selectedFile.name }}</h4>
           <p>{{ formatFileSize(selectedFile.size) }}</p>
@@ -76,6 +76,7 @@ export default {
     const uploading = ref(false)
     const uploaded = ref(false)
     const error = ref(null)
+    const isVideoFile = ref(false)
 
     const triggerFileInput = () => {
       if (!props.disabled) {
@@ -102,23 +103,21 @@ export default {
 
     const validateAndSetFile = (file) => {
       error.value = null
-      
-      if (!file.name.toLowerCase().endsWith('.m4a')) {
-        error.value = 'Apenas arquivos M4A são aceitos'
+      const nameLower = file.name.toLowerCase()
+
+      if (!nameLower.endsWith('.m4a') && !nameLower.endsWith('.mp4')) {
+        error.value = 'Apenas arquivos M4A e MP4 são aceitos'
         return
       }
 
-      if (file.size > 100 * 1024 * 1024) { // 100MB limit
-        error.value = 'Arquivo muito grande. Máximo: 100MB'
-        return
-      }
-
+      isVideoFile.value = nameLower.endsWith('.mp4')
       selectedFile.value = file
       uploaded.value = false
     }
 
     const clearFile = () => {
       selectedFile.value = null
+      isVideoFile.value = false
       uploaded.value = false
       error.value = null
       if (fileInput.value) {
@@ -159,6 +158,7 @@ export default {
       uploading,
       uploaded,
       error,
+      isVideoFile,
       triggerFileInput,
       handleFileSelect,
       handleDrop,

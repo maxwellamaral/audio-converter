@@ -1,5 +1,5 @@
 """
-Audio conversion logic using FFmpeg
+Audio/Video conversion logic using FFmpeg
 """
 
 import subprocess
@@ -10,9 +10,11 @@ from pathlib import Path
 from typing import Dict, Optional, AsyncGenerator
 import asyncio
 
+SUPPORTED_EXTENSIONS = {'.m4a', '.mp4'}
+
 
 class AudioConverter:
-    """Handles audio file conversion from M4A to MP3"""
+    """Handles audio extraction and conversion from M4A/MP4 to MP3"""
     
     def __init__(self, upload_dir: str = "src/backend/uploads", converted_dir: str = "src/backend/converted"):
         self.upload_dir = Path(upload_dir)
@@ -156,12 +158,21 @@ class AudioConverter:
             "estimated_remaining": 0
         }
     
-    def get_upload_path(self, file_id: str) -> Path:
-        """Get path for uploaded file"""
-        return self.upload_dir / f"{file_id}.m4a"
-    
+    def get_upload_path(self, file_id: str, extension: str = '.m4a') -> Path:
+        """Get path for uploaded file with a given extension"""
+        ext = extension if extension.startswith('.') else f'.{extension}'
+        return self.upload_dir / f"{file_id}{ext}"
+
+    def find_upload_path(self, file_id: str) -> Optional[Path]:
+        """Find the uploaded file regardless of its extension"""
+        for ext in SUPPORTED_EXTENSIONS:
+            path = self.upload_dir / f"{file_id}{ext}"
+            if path.exists():
+                return path
+        return None
+
     def get_converted_path(self, file_id: str) -> Path:
-        """Get path for converted file"""
+        """Get path for converted MP3 file"""
         return self.converted_dir / f"{file_id}.mp3"
 
 
