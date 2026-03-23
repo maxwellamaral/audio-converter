@@ -55,5 +55,5 @@ Thumbs.db
 src/backend/uploads/
 src/backend/converted/
 *.m4a
-*.mp3
+*.mp*
 temp/

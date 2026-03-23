@@ -1,19 +1,21 @@
 [//]: # (summary-start)
-Uma aplicação web moderna para converter arquivos de áudio M4A para MP3, preservando os parâmetros originais do áudio (canais e frequência de amostragem). Desenvolvida com Python/FastAPI no backend e Vue.js no frontend, com suporte completo para Docker.
+Uma aplicação web moderna para converter arquivos de áudio M4A e vídeos MP4 para MP3, preservando os parâmetros originais do áudio (canais e frequência de amostragem). Desenvolvida com Python/FastAPI no backend e Vue.js no frontend, com suporte completo para Docker e CLI local.
 [//]: # (summary-end)
 
-# Audio Converter - M4A para MP3
+# Audio Converter - M4A/MP4 para MP3
 
-Uma aplicação web moderna para converter arquivos de áudio M4A para MP3, preservando os parâmetros originais do áudio (canais e frequência de amostragem). Desenvolvida com Python/FastAPI no backend e Vue.js no frontend, com suporte completo para Docker.
+Uma aplicação web moderna para converter arquivos de áudio M4A e vídeos MP4 para MP3, preservando os parâmetros originais do áudio (canais e frequência de amostragem). Desenvolvida com Python/FastAPI no backend e Vue.js no frontend, com suporte completo para Docker e interface de linha de comando (CLI) local.
 
 ## ✨ Características
 
-- 🎵 **Conversão de Alta Qualidade**: Converte M4A para MP3 preservando canais e frequência original
+- 🎵 **Conversão de Alta Qualidade**: Converte M4A e MP4 para MP3 preservando canais e frequência original
+- 🎬 **Suporte a MP4**: Extrai e converte o áudio de arquivos de vídeo MP4
 - 📊 **Progresso em Tempo Real**: Acompanhe a conversão com WebSocket e barra de progresso
 - ⏱️ **Estimativa de Tempo**: Visualize tempo decorrido e tempo restante estimado
 - 📝 **Logs Detalhados**: Veja exatamente o que está acontecendo durante a conversão
 - 🌓 **Tema Dark/Light**: Alterne entre modos claro e escuro
 - 🐳 **Docker Ready**: Execute facilmente com Docker Compose
+- 💻 **CLI Local**: Interface de linha de comando para conversão sem container, com barra de progresso
 - ✅ **Testes Automatizados**: Cobertura completa com pytest
 
 ## 🛠️ Tecnologias
@@ -54,17 +56,18 @@ Uma aplicação web moderna para converter arquivos de áudio M4A para MP3, pres
 
 ```bash
 # Clone o repositório
-git clone <repository-url>
-cd 02-audio-converter
+git clone https://github.com/maxwellamaral/audio-converter.git
+cd audio-converter
 
 # Inicie os containers
 docker-compose up -d
 
 # Acesse a aplicação
-# Frontend: http://localhost
-# Backend API: http://localhost:8000
-# Documentação API: http://localhost:8000/docs
+# Frontend: http://localhost:8010
+# Documentação API: http://localhost:8010/api/docs
 ```
+
+> O backend não fica exposto externamente — o nginx faz o proxy de `/api/` e `/ws/` para o serviço interno.
 
 ### Desenvolvimento Local
 
@@ -72,13 +75,13 @@ docker-compose up -d
 
 ```bash
 # Navegue até o diretório do projeto
-cd 02-audio-converter
+cd audio-converter
 
 # Instale as dependências com uv
-uv pip install -e ".[dev]"
+uv sync --extra dev
 
 # Inicie o servidor
-uvicorn src.backend.main:app --reload --host 0.0.0.0 --port 8000
+uv run uvicorn src.backend.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 #### Frontend
@@ -122,39 +125,74 @@ start htmlcov/index.html  # Windows
 
 ## 📖 Uso
 
-1. **Upload**: Arraste e solte um arquivo M4A ou clique para selecionar
+### Interface Web
+
+1. **Upload**: Arraste e solte um arquivo M4A ou MP4, ou clique para selecionar
 2. **Enviar**: Clique em "Enviar Arquivo" para fazer upload
 3. **Converter**: Clique em "Iniciar Conversão"
 4. **Acompanhar**: Veja o progresso em tempo real com logs detalhados
 5. **Download**: Quando concluído, clique em "Baixar MP3"
 
+### CLI Local
+
+Converta arquivos diretamente no terminal, sem necessidade de container:
+
+```bash
+# Arquivo único
+uv run convert arquivo.m4a
+uv run convert video.mp4 -o saida.mp3
+
+# Escolher bitrate (padrão: 192k)
+uv run convert arquivo.m4a --bitrate 320k
+
+# Pasta inteira
+uv run convert pasta/
+
+# Pasta com subpastas
+uv run convert pasta/ --recursive
+
+# Sobrescrever arquivos existentes
+uv run convert pasta/ --recursive --overwrite
+```
+
+Opções disponíveis:
+
+| Opção | Atalho | Descrição |
+|-------|--------|-----------|
+| `--output` | `-o` | Arquivo de saída (apenas para arquivo único) |
+| `--bitrate` | `-b` | Bitrate do MP3 (ex: `128k`, `192k`, `320k`). Padrão: `192k` |
+| `--recursive` | `-r` | Processar subpastas recursivamente |
+| `--overwrite` | — | Sobrescrever arquivos de saída existentes |
+
 ## 🔌 API Endpoints
 
 ### REST API
 
-- `GET /` - Health check
-- `GET /health` - Status detalhado do sistema
-- `POST /upload` - Upload de arquivo M4A
-- `POST /convert/{file_id}` - Iniciar conversão
-- `GET /download/{file_id}` - Download do arquivo convertido
-- `DELETE /cleanup/{file_id}` - Limpar arquivos temporários
+- `GET /api/` - Health check
+- `GET /api/health` - Status detalhado do sistema
+- `POST /api/upload` - Upload de arquivo M4A ou MP4
+- `POST /api/convert/{file_id}` - Iniciar conversão
+- `GET /api/download/{file_id}` - Download do arquivo convertido
+- `DELETE /api/cleanup/{file_id}` - Limpar arquivos temporários
 
 ### WebSocket
 
 - `WS /ws/{client_id}` - Conexão para atualizações em tempo real
 
-Documentação interativa disponível em: `http://localhost:8000/docs`
+Documentação interativa disponível em: `http://localhost:8010/api/docs`
 
 ## 📁 Estrutura do Projeto
 
 ```
-02-audio-converter/
+audio-converter/
 ├── src/
+│   ├── __init__.py
+│   ├── cli.py                   # CLI local (uv run convert)
 │   ├── backend/
 │   │   ├── __init__.py
 │   │   ├── main.py              # Aplicação FastAPI
 │   │   ├── routes.py            # Endpoints da API
-│   │   ├── converter.py         # Lógica de conversão
+│   │   ├── converter.py         # Lógica de conversão (M4A/MP4)
 │   │   ├── websocket_manager.py # Gerenciamento WebSocket
 │   │   ├── models.py            # Modelos Pydantic
 │   │   └── tests/               # Testes pytest
@@ -214,10 +252,9 @@ brew install ffmpeg
 ### Porta já em uso
 
 ```bash
-# Altere as portas no docker-compose.yml
+# Altere a porta no docker-compose.yml (serviço frontend)
 ports:
-  - "8001:8000"  # Backend
-  - "8080:80"    # Frontend
+  - "8080:80"    # Frontend (padrão: 8010)
 ```
 
 ### Problemas com WebSocket
