@@ -1,3 +1,7 @@
+[//]: # (summary-start)
+Uma aplicação web moderna para converter arquivos de áudio M4A para MP3, preservando os parâmetros originais do áudio (canais e frequência de amostragem). Desenvolvida com Python/FastAPI no backend e Vue.js no frontend, com suporte completo para Docker.
+[//]: # (summary-end)
+
 # Audio Converter - M4A para MP3
 
 Uma aplicação web moderna para converter arquivos de áudio M4A para MP3, preservando os parâmetros originais do áudio (canais e frequência de amostragem). Desenvolvida com Python/FastAPI no backend e Vue.js no frontend, com suporte completo para Docker.

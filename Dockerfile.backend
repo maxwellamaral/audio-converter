@@ -15,6 +15,7 @@ WORKDIR /app
 
 # Copy project files
 COPY pyproject.toml ./
+COPY README.md ./
 COPY src/backend ./src/backend
 
 # Install dependencies
