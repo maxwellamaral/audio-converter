@@ -34,10 +34,12 @@ async def upload_file(file: UploadFile = File(...)):
         extension = '.m4a'
     elif filename_lower.endswith('.mp4'):
         extension = '.mp4'
+    elif filename_lower.endswith('.ogg'):
+        extension = '.ogg'
     else:
         raise HTTPException(
             status_code=400,
-            detail="Only M4A and MP4 files are supported"
+            detail="Only M4A, MP4 and OGG files are supported"
         )
 
     # Generate unique file ID

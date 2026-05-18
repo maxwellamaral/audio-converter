@@ -10,16 +10,16 @@
       <input 
         ref="fileInput"
         type="file" 
-        accept=".m4a,.mp4,audio/m4a,video/mp4"
+        accept=".m4a,.mp4,.ogg,audio/m4a,video/mp4,audio/ogg"
         @change="handleFileSelect"
         style="display: none"
       />
 
       <div v-if="!selectedFile" class="upload-prompt">
         <div class="upload-icon">📁</div>
-        <h3>Arraste um arquivo M4A ou MP4 aqui</h3>
+        <h3>Arraste um arquivo M4A, MP4 ou OGG aqui</h3>
         <p>ou clique para selecionar</p>
-        <p class="file-info">Arquivos aceitos: .m4a e .mp4</p>
+        <p class="file-info">Arquivos aceitos: .m4a, .mp4 e .ogg</p>
       </div>
 
       <div v-else class="file-selected">
@@ -105,8 +105,8 @@ export default {
       error.value = null
       const nameLower = file.name.toLowerCase()
 
-      if (!nameLower.endsWith('.m4a') && !nameLower.endsWith('.mp4')) {
-        error.value = 'Apenas arquivos M4A e MP4 são aceitos'
+      if (!nameLower.endsWith('.m4a') && !nameLower.endsWith('.mp4') && !nameLower.endsWith('.ogg')) {
+        error.value = 'Apenas arquivos M4A, MP4 e OGG são aceitos'
         return
       }
 

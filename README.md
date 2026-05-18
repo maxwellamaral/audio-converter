@@ -1,14 +1,14 @@
 [//]: # (summary-start)
-Uma aplicação web moderna para converter arquivos de áudio M4A e vídeos MP4 para MP3, preservando os parâmetros originais do áudio (canais e frequência de amostragem). Desenvolvida com Python/FastAPI no backend e Vue.js no frontend, com suporte completo para Docker e CLI local.
+Uma aplicação web moderna para converter arquivos de áudio M4A, OGG e vídeos MP4 para MP3, preservando os parâmetros originais do áudio (canais e frequência de amostragem). Desenvolvida com Python/FastAPI no backend e Vue.js no frontend, com suporte completo para Docker e CLI local.
 [//]: # (summary-end)
 
-# Audio Converter - M4A/MP4 para MP3
+# Audio Converter - M4A/MP4/OGG para MP3
 
-Uma aplicação web moderna para converter arquivos de áudio M4A e vídeos MP4 para MP3, preservando os parâmetros originais do áudio (canais e frequência de amostragem). Desenvolvida com Python/FastAPI no backend e Vue.js no frontend, com suporte completo para Docker e interface de linha de comando (CLI) local.
+Uma aplicação web moderna para converter arquivos de áudio M4A, OGG e vídeos MP4 para MP3, preservando os parâmetros originais do áudio (canais e frequência de amostragem). Desenvolvida com Python/FastAPI no backend e Vue.js no frontend, com suporte completo para Docker e interface de linha de comando (CLI) local.
 
 ## ✨ Características
 
-- 🎵 **Conversão de Alta Qualidade**: Converte M4A e MP4 para MP3 preservando canais e frequência original
+- 🎵 **Conversão de Alta Qualidade**: Converte M4A, OGG e MP4 para MP3 preservando canais e frequência original
 - 🎬 **Suporte a MP4**: Extrai e converte o áudio de arquivos de vídeo MP4
 - 📊 **Progresso em Tempo Real**: Acompanhe a conversão com WebSocket e barra de progresso
 - ⏱️ **Estimativa de Tempo**: Visualize tempo decorrido e tempo restante estimado
@@ -127,7 +127,7 @@ start htmlcov/index.html  # Windows
 
 ### Interface Web
 
-1. **Upload**: Arraste e solte um arquivo M4A ou MP4, ou clique para selecionar
+1. **Upload**: Arraste e solte um arquivo M4A, MP4 ou OGG, ou clique para selecionar
 2. **Enviar**: Clique em "Enviar Arquivo" para fazer upload
 3. **Converter**: Clique em "Iniciar Conversão"
 4. **Acompanhar**: Veja o progresso em tempo real com logs detalhados
@@ -170,7 +170,7 @@ Opções disponíveis:
 
 - `GET /api/` - Health check
 - `GET /api/health` - Status detalhado do sistema
-- `POST /api/upload` - Upload de arquivo M4A ou MP4
+- `POST /api/upload` - Upload de arquivo M4A, MP4 ou OGG
 - `POST /api/convert/{file_id}` - Iniciar conversão
 - `GET /api/download/{file_id}` - Download do arquivo convertido
 - `DELETE /api/cleanup/{file_id}` - Limpar arquivos temporários
@@ -192,7 +192,7 @@ audio-converter/
 │   │   ├── __init__.py
 │   │   ├── main.py              # Aplicação FastAPI
 │   │   ├── routes.py            # Endpoints da API
-│   │   ├── converter.py         # Lógica de conversão (M4A/MP4)
+│   │   ├── converter.py         # Lógica de conversão (M4A/MP4/OGG)
 │   │   ├── websocket_manager.py # Gerenciamento WebSocket
 │   │   ├── models.py            # Modelos Pydantic
 │   │   └── tests/               # Testes pytest

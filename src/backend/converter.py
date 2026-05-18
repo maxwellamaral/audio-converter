@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Dict, Optional, AsyncGenerator
 import asyncio
 
-SUPPORTED_EXTENSIONS = {'.m4a', '.mp4'}
+SUPPORTED_EXTENSIONS = {'.m4a', '.mp4', '.ogg'}
 
 
 class AudioConverter:
