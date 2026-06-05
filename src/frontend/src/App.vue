@@ -13,7 +13,7 @@
     <main class="main-content">
       <div class="container">
         <div class="intro mb-4">
-          <h2>Converta M4A para MP3</h2>
+          <h2>Converta M4A, MP4, OGG ou WAV para MP3</h2>
           <p class="text-secondary">Conversão rápida e fácil preservando a qualidade original</p>
         </div>
 

@@ -30,11 +30,11 @@ from rich.panel import Panel
 from rich.text import Text
 from rich import print as rprint
 
-SUPPORTED_EXTENSIONS = {".m4a", ".mp4"}
+SUPPORTED_EXTENSIONS = {".m4a", ".mp4", ".ogg", ".wav"}
 
 app = typer.Typer(
     name="audio-converter",
-    help="Converte arquivos M4A e MP4 para MP3 localmente, com barra de progresso em tempo real.",
+    help="Converte arquivos M4A, MP4, OGG e WAV para MP3 localmente, com barra de progresso em tempo real.",
     add_completion=False,
 )
 console = Console()
@@ -199,7 +199,7 @@ def _process_file(
 def convert(
     inputs: list[Path] = typer.Argument(
         ...,
-        help="Arquivo(s) ou pasta(s) para converter. Aceita .m4a e .mp4.",
+        help="Arquivo(s) ou pasta(s) para converter. Aceita .m4a, .mp4, .ogg e .wav.",
         show_default=False,
     ),
     output: Optional[Path] = typer.Option(
@@ -224,7 +224,7 @@ def convert(
     ),
 ) -> None:
     """
-    Converte arquivos M4A/MP4 para MP3 localmente usando FFmpeg.
+    Converte arquivos M4A/MP4/OGG/WAV para MP3 localmente usando FFmpeg.
     """
     _check_ffmpeg()
 

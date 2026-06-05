@@ -75,3 +75,30 @@ def sample_m4a_file(temp_dir):
         return output_file
     except (subprocess.CalledProcessError, FileNotFoundError):
         pytest.skip("FFmpeg not available for test file generation")
+
+
+@pytest.fixture
+def sample_wav_file(temp_dir):
+    """
+    Create a minimal WAV file for testing
+    Note: This creates a very small test file using FFmpeg
+    """
+    import subprocess
+    
+    output_file = temp_dir / "test_audio.wav"
+    
+    try:
+        # Generate a 1-second silent audio file
+        subprocess.run([
+            "ffmpeg",
+            "-f", "lavfi",
+            "-i", "anullsrc=r=44100:cl=stereo",
+            "-t", "1",
+            "-c:a", "pcm_s16le",
+            "-y",
+            str(output_file)
+        ], check=True, capture_output=True)
+        
+        return output_file
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        pytest.skip("FFmpeg not available for test file generation")

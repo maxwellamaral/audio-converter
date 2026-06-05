@@ -3,6 +3,7 @@ Tests for WebSocket functionality
 """
 
 import pytest
+import importlib
 import json
 from fastapi.testclient import TestClient
 
@@ -31,7 +32,7 @@ class TestWebSocket:
             assert "not found" in data["message"].lower()
     
     @pytest.mark.skipif(
-        not pytest.importlib.util.find_spec("ffmpeg"),
+        not importlib.util.find_spec("ffmpeg"),
         reason="FFmpeg not installed"
     )
     def test_websocket_conversion_flow(self, client, sample_m4a_file):
@@ -55,7 +56,7 @@ class TestWebSocket:
             messages = []
             try:
                 while True:
-                    data = websocket.receive_json(timeout=10)
+                    data = websocket.receive_json()
                     messages.append(data)
                     
                     # Break if conversion completed or failed
